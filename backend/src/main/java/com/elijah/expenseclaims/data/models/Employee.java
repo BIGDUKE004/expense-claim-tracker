@@ -19,6 +19,17 @@ public class Employee {
     @Column(nullable = false)
     private Role role;
 
+    @Column(nullable = false, unique = true)
+    private String accessKey;
+
+    public String getAccessKey() {
+        return accessKey;
+    }
+
+    public void setAccessKey(String accessKey) {
+        this.accessKey = accessKey;
+    }
+
     public Long getId() { return id; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }

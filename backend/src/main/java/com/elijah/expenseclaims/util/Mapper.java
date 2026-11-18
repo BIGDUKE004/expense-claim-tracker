@@ -1,6 +1,8 @@
 package com.elijah.expenseclaims.util;
 
 import com.elijah.expenseclaims.data.models.Employee;
+import com.elijah.expenseclaims.data.models.ExpenseClaim;
+import com.elijah.expenseclaims.dto.request.ClaimRequest;
 import com.elijah.expenseclaims.dto.request.EmployeeRequest;
 
 public class Mapper {
@@ -17,4 +19,14 @@ public class Mapper {
         employee.setRole(request.role());
         return employee;
     }
+    public static ExpenseClaim mapToClaim(ClaimRequest request, Employee employee) {
+        ExpenseClaim claim = new ExpenseClaim();
+        claim.setEmployee(employee);
+        claim.setAmount(request.amount());
+        claim.setCategory(request.category().trim());
+        claim.setDescription(request.description());
+        claim.setExpenseDate(request.expenseDate());
+        return claim;
+    }
+
 }

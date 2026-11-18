@@ -9,6 +9,7 @@ import com.elijah.expenseclaims.dto.request.ApproveRequest;
 import com.elijah.expenseclaims.dto.request.ClaimRequest;
 import com.elijah.expenseclaims.dto.request.RejectRequest;
 import com.elijah.expenseclaims.dto.response.ClaimResponse;
+import com.elijah.expenseclaims.event.ClaimEventPublisher;
 import com.elijah.expenseclaims.exception.NotFoundException;
 import com.elijah.expenseclaims.util.Mapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +22,8 @@ import java.util.List;
 
 @Service
 public class ClaimServiceImpl implements ClaimService {
+    @Autowired
+    private ClaimEventPublisher eventPublisher;
 
     @Autowired
     private ExpenseClaimRepository claimRepository;
@@ -35,7 +38,7 @@ public class ClaimServiceImpl implements ClaimService {
 
         ExpenseClaim claim = Mapper.mapToClaim(request, employee);
         ExpenseClaim saved = claimRepository.save(claim);
-
+        eventPublisher.claimSubmitted(saved);
         return ClaimResponse.from(saved);
     }
 
@@ -93,6 +96,8 @@ public class ClaimServiceImpl implements ClaimService {
         claim.setDecisionReason(reason);
         claim.setDecidedBy(manager);
         claim.setDecidedAt(Instant.now());
-        return ClaimResponse.from(claimRepository.save(claim));
+        ExpenseClaim saved = claimRepository.save(claim);
+        eventPublisher.claimDecided(saved, manager);
+        return ClaimResponse.from(saved);
     }
 }

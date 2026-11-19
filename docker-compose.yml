@@ -7,7 +7,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER:-expenses}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-expenses_dev}
     ports:
-      - "5434:5432"
+      - "127.0.0.1:5434:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -20,7 +20,7 @@ services:
     image: apache/kafka:3.9.0
     container_name: expense-kafka
     ports:
-      - "9092:9092"
+      - "127.0.0.1:9092:9092"
     environment:
       KAFKA_NODE_ID: "1"
       KAFKA_PROCESS_ROLES: "broker,controller"
@@ -61,7 +61,16 @@ services:
       BOOTSTRAP_MANAGER_EMAIL: ${BOOTSTRAP_MANAGER_EMAIL:-admin@company.com}
       BOOTSTRAP_MANAGER_KEY: ${BOOTSTRAP_MANAGER_KEY:-}
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: expense-frontend
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
     restart: unless-stopped
 
 volumes:

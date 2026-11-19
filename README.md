@@ -8,7 +8,7 @@ The application supports two roles: STAFF and MANAGER. Both staff and managers c
 
 The application is currently available at:
 
-https://car-nevada-anytime-location.trycloudflare.com
+https://storage-evaluating-sell-completely.trycloudflare.com/?utm_source=chatgpt.com
 
 The URL is provided through a Cloudflare Quick Tunnel, so it is temporary. The laptop hosting the application and the Cloudflare tunnel need to remain running for the link to work.
 

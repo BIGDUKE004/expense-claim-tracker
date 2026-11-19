@@ -1,49 +1,57 @@
 # Expense Claim Tracker
 
-Expense Claim Tracker is a full-stack application for managing employee expense claims. It has a Spring Boot backend, React/TypeScript frontend, PostgreSQL database, and Kafka for handling claim events and audit logging.
+Expense Claim Tracker is a full-stack application designed to help organisations manage employee expense claims, reimbursements, and approval processes.
 
-The application supports two roles: STAFF and MANAGER. Both staff and managers can submit and view their own claims. Managers can also manage employees and approve or reject submitted claims. The system uses employee access keys for authentication.
+It provides a centralised platform where employees can submit and track claims, while managers can manage employees and review submitted claims.
+
+The application is built with Java Spring Boot, React, TypeScript, PostgreSQL, and Apache Kafka.
+
+The system supports two roles:
+
+- **STAFF:** Can submit and view their own expense claims.
+- **MANAGER:** Can submit and view their own claims, manage employees, and approve or reject claims submitted by other employees.
+
+Employee authentication is handled using unique access keys.
 
 ## Live Application
 
-The application is currently available at:
+The application is currently accessible at:
 
-https://crispy-guide-96xw6q94gq6cr44-80.app.github.dev/
+**https://crispy-guide-96xw6q94gq6cr44-80.app.github.dev/**
 
-The URL is provided through a Cloudflare Quick Tunnel, so it is temporary. The laptop hosting the application and the Cloudflare tunnel need to remain running for the link to work.
+The application is deployed through **GitHub Codespaces**, using Docker Compose to run the application services.
+
+The public URL is provided through GitHub Codespaces port forwarding and is temporary. The Codespace must remain active for the application to be accessible.
 
 ## How to Run Locally
 
 You need Docker and Docker Compose installed.
 
-Clone the repository and enter the project:
+Clone the repository:
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/BIGDUKE004/expense-claim-tracker.git
 cd expense-claim-tracker
 ```
 
-Start everything:
+Build and start the application:
 
 ```bash
 docker compose up -d --build
 ```
 
-Check that the containers are running:
+Check the running containers:
 
 ```bash
 docker compose ps
 ```
 
-The frontend will be available at:
+The application will be available at:
 
-http://localhost
+- Frontend: http://localhost
+- Backend: http://localhost:8080
 
-The backend runs on:
-
-http://localhost:8080
-
-PostgreSQL is exposed on port 5434 and Kafka on port 9092.
+PostgreSQL is exposed on port `5434` and Kafka on port `9092`.
 
 To stop the application:
 
@@ -53,112 +61,119 @@ docker compose down
 
 ## Project Design
 
-The frontend communicates with the Spring Boot backend through REST APIs. Nginx is used to serve the React frontend and forward `/api` requests to the backend.
+The frontend communicates with the Spring Boot backend through REST APIs.
 
-The main services are:
+Nginx serves the React frontend and forwards `/api` requests to the backend.
 
-- React/TypeScript frontend
+The application consists of:
+
+- React and TypeScript frontend
 - Nginx
 - Spring Boot backend
-- PostgreSQL
-- Kafka
+- PostgreSQL database
+- Apache Kafka
 
-The backend handles employee authentication, employee management, claims, approval/rejection rules and database operations.
+The backend handles employee authentication, employee management, claim submission, approval and rejection rules, and database operations.
 
-Kafka is used for claim events and the audit trail. When important claim actions happen, events are sent through Kafka and processed by the consumer.
-
-This was my first time implementing Kafka, so AI assistance was used to understand and implement the Kafka event flow and consumer setup.
+Kafka handles claim-related events and audit logging. Important claim actions generate events that are published to Kafka and processed by the consumer.
 
 ## Authentication
 
-The application uses an employee access-key login flow.
+The application uses an employee access-key authentication system.
 
-When the application opens, the frontend loads the available employee names. The user selects their name and enters their access key.
+When the application opens, the frontend retrieves publicly available employee information. The user selects their name and enters their access key.
 
-Authenticated requests send the employee ID and access key to the backend using:
+Authenticated requests include the following headers:
 
 ```text
 X-Employee-Id
 X-Access-Key
 ```
 
-The public employee endpoint only returns the employee ID and name and does not expose the access key.
+The public employee endpoint does not expose employee access keys.
 
 ## Deployment
 
-The application is deployed using Docker on a Linux laptop.
+The application is deployed using **GitHub Codespaces**, a cloud-based Linux development environment.
 
-I used the Linux laptop as the server because I did not have the money or payment card required for a paid cloud server. Instead of leaving the application only available locally, I used the laptop to host the Docker containers and Cloudflare Quick Tunnel to make the application publicly accessible.
+Docker Compose is used to build and run the application services within the Codespace.
 
-The deployment works like this:
+The deployment architecture is:
 
 ```text
 Internet
-   ↓
-Cloudflare Quick Tunnel
-   ↓
-Linux Laptop
-   ↓
-Docker
-   ↓
+   |
+GitHub Codespaces Public Port Forwarding
+   |
+Codespace (Linux Environment)
+   |
+Docker Compose
+   |
 Nginx → React Frontend
-   ↓
+   |
 Spring Boot Backend
-   ↓
+   |
 PostgreSQL / Kafka
 ```
 
-The public tunnel is started with:
+To start the application inside the Codespace:
 
 ```bash
-cloudflared tunnel --url http://localhost:80
+docker compose up -d --build
 ```
 
-Cloudflare then provides the public HTTPS URL.
+The frontend is exposed through port `80`.
 
-## Can the application run without IntelliJ?
+To make the application publicly accessible:
+
+1. Open the Codespace Ports tab.
+2. Locate port `80`.
+3. Set its visibility to Public.
+4. Open the forwarded address provided by GitHub Codespaces.
+
+## Can the Application Run Without IntelliJ?
 
 Yes.
 
-IntelliJ is only used as the development environment. The application itself runs inside Docker containers.
+IntelliJ is only a development environment. The application services run inside Docker containers.
 
-After running:
+Once started with:
 
 ```bash
 docker compose up -d
 ```
 
-the backend, frontend, PostgreSQL and Kafka continue running independently of IntelliJ.
+the frontend, backend, PostgreSQL, and Kafka run independently of IntelliJ.
 
-However, for the public URL to continue working, the Linux laptop must remain powered on, the Docker containers must remain running, and the Cloudflare tunnel process must remain running.
+Closing IntelliJ does not stop the application.
 
-If IntelliJ is closed, the application can still run.
+However, the Codespace must remain active, and the Docker containers must continue running for the public application URL to work.
 
 ## AI Assistance
 
 AI was used during this project as a development assistant.
 
-In particular, AI assistance was used for debugging and understanding parts of the project, including the Kafka implementation and the deployment process.
+In particular, AI assistance was used for debugging and understanding parts of the project, including the Kafka implementation and deployment process.
 
-Kafka was new to me, so AI helped me understand how to configure Kafka, publish claim events, consume those events and connect the audit trail to the Kafka consumer.
+Kafka was new to me, so AI helped me understand its configuration, event publishing, event consumption, and integration with the audit trail.
 
-AI was also used to help with the deployment setup, including Docker networking, Nginx reverse proxy configuration, Linux deployment and Cloudflare Quick Tunnel setup.
+AI was also used to assist with deployment-related tasks, including Docker networking, Nginx reverse proxy configuration, and GitHub Codespaces setup.
 
-The project was still implemented and tested in my development environment, and the final configuration was reviewed while integrating the different components.
+The implementation and integration were carried out and tested within my development environment.
 
 ## Deployment Limitations
 
 The current deployment is intended for demonstration and assessment purposes.
 
-The public URL is a temporary Cloudflare Quick Tunnel URL rather than a permanent domain. The application is also hosted on my Linux laptop rather than a dedicated production server.
+The application is hosted in GitHub Codespaces rather than on a dedicated production VPS or managed production server.
 
-Because of this, the public application will not be available if the laptop is switched off, Docker is stopped, or the Cloudflare tunnel is closed.
+The public URL is temporary and depends on the Codespace remaining active. Codespaces may stop after periods of inactivity or when usage limits are reached.
 
-A future production deployment could use a dedicated VPS or managed cloud service with a permanent domain and proper production secret management.
+For a permanent production deployment, the application could be moved to a dedicated Linux VPS or managed cloud infrastructure with a permanent domain and appropriate production configuration.
 
 ## Technologies Used
 
-Backend:
+**Backend**
 - Java
 - Spring Boot
 - Spring Data JPA
@@ -167,14 +182,16 @@ Backend:
 - Flyway
 - Maven
 
-Frontend:
+**Frontend**
 - React
 - TypeScript
 - Vite
 - Nginx
 
-Deployment:
+**Deployment and DevOps**
 - Docker
 - Docker Compose
 - Linux
-- Cloudflare Quick Tunnel
+- GitHub Codespaces
+- GitHub Port Forwarding
+- GitHub Actions

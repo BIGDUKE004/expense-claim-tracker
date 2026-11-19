@@ -1,0 +1,12 @@
+target/
+*.class
+*.jar
+node_modules/
+dist/
+.env
+*.env
+*.pem
+*.key
+.idea/
+.vscode/
+*.iml

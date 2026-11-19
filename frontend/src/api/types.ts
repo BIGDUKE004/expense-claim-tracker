@@ -3,20 +3,22 @@ export type Role = 'STAFF' | 'MANAGER'
 export interface Claim {
   id: number
   employeeId: number
+  employeeName: string
   amount: number
   category: string
-  description: string
+  description?: string | null
   expenseDate: string
   status: 'SUBMITTED' | 'APPROVED' | 'REJECTED'
-  decisionDate?: string
-  rejectionReason?: string
+  decisionReason?: string | null
+  decidedById?: number | null
+  decidedAt?: string | null
+  createdAt: string
 }
 
 export interface ClaimRequest {
-  employeeId: number
   amount: number
   category: string
-  description: string
+  description?: string
   expenseDate: string
 }
 

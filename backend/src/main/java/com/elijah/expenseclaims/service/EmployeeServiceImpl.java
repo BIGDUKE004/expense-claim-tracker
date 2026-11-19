@@ -3,6 +3,7 @@ import com.elijah.expenseclaims.data.models.Employee;
 import com.elijah.expenseclaims.data.models.Role;
 import com.elijah.expenseclaims.data.repositories.EmployeeRepository;
 import com.elijah.expenseclaims.dto.request.EmployeeRequest;
+import com.elijah.expenseclaims.dto.response.EmployeePublicResponse;
 import com.elijah.expenseclaims.dto.response.EmployeeResponse;
 import com.elijah.expenseclaims.exception.EmployeeNotFoundException;
 import com.elijah.expenseclaims.exception.UnauthorizedException;
@@ -63,6 +64,13 @@ public class EmployeeServiceImpl implements EmployeeService {
                         new EmployeeNotFoundException("Employee not found"));
 
         return EmployeeResponse.from(employee);
+    }
+
+    @Override
+    public List<EmployeePublicResponse> listPublic() {
+        return employeeRepository.findAll().stream()
+                .map(EmployeePublicResponse::from)
+                .toList();
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.elijah.expenseclaims.controller;
 
 import com.elijah.expenseclaims.dto.request.EmployeeRequest;
+import com.elijah.expenseclaims.dto.response.EmployeePublicResponse;
 import com.elijah.expenseclaims.dto.response.EmployeeResponse;
 import com.elijah.expenseclaims.service.EmployeeService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,5 +52,10 @@ public class EmployeeController {
             @RequestHeader("X-Employee-Id") Long actingEmployeeId,
             @PathVariable Long id) {
         employeeService.delete(actingEmployeeId, id);
+    }
+
+    @GetMapping("/public")
+    public List<EmployeePublicResponse> listPublic() {
+        return employeeService.listPublic();
     }
 }

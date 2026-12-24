@@ -1,12 +1,12 @@
 package com.elijah.expenseclaims.event;
 
+import com.elijah.expenseclaims.data.models.AuditTrail;
 import com.elijah.expenseclaims.data.models.Employee;
 import com.elijah.expenseclaims.data.models.ExpenseClaim;
+import com.elijah.expenseclaims.data.repositories.AuditTrailRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
@@ -19,21 +19,25 @@ public class ClaimEventPublisher {
 
     private static final Logger log = LoggerFactory.getLogger(ClaimEventPublisher.class);
 
-    @Autowired
-    private KafkaTemplate<String, String> kafkaTemplate;
+    private final AuditTrailRepository auditTrailRepository;
+    private final ObjectMapper objectMapper;
 
-    @Autowired
-    private ObjectMapper objectMapper;
+    public ClaimEventPublisher(
+            AuditTrailRepository auditTrailRepository,
+            ObjectMapper objectMapper) {
+        this.auditTrailRepository = auditTrailRepository;
+        this.objectMapper = objectMapper;
+    }
 
     public void claimSubmitted(ExpenseClaim claim) {
-        send(SUBMITTED_TOPIC, claim, claim.getEmployee().getId());
+        save(SUBMITTED_TOPIC, claim, claim.getEmployee().getId());
     }
 
     public void claimDecided(ExpenseClaim claim, Employee manager) {
-        send(DECIDED_TOPIC, claim, manager.getId());
+        save(DECIDED_TOPIC, claim, manager.getId());
     }
 
-    private void send(String topic, ExpenseClaim claim, Long actedBy) {
+    private void save(String eventType, ExpenseClaim claim, Long actedBy) {
         try {
             ClaimEvent event = new ClaimEvent(
                     claim.getId(),
@@ -45,9 +49,13 @@ public class ClaimEventPublisher {
                     Instant.now());
 
             String json = objectMapper.writeValueAsString(event);
-            kafkaTemplate.send(topic, String.valueOf(claim.getId()), json);
+
+            auditTrailRepository.save(
+                    new AuditTrail(eventType, claim.getId(), json)
+            );
+
         } catch (Exception e) {
-            log.error("Could not publish {} for claim {}", topic, claim.getId(), e);
+            log.error("Could not save {} for claim {}", eventType, claim.getId(), e);
         }
     }
 }
